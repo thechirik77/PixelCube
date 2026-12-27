@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Soul Knight Lobby</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      height: 100dvh;
+      overflow: hidden;
+      user-select: none;
+      background-color: #11161d;
+      position: relative;
+    }
+
+    .bg-main {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      image-rendering: pixelated;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    button {
+      position: fixed;
+      left: 50%;
+      bottom: 10%;
+      transform: translateX(-50%);
+      z-index: 2;
+      width: 84px;
+      height: 84px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0;
+      border: none;
+      background-color: #38b849;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    button:active {
+      transform: translateX(-50%) scale(0.94);
+    }
+
+    button svg {
+      width: 44px;
+      height: 44px;
+      fill: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <video class="bg-main" src="strongerthanitseems.mp4" autoplay loop muted playsinline></video>
+
+  <button id="playBtn" aria-label="Play">
+    <svg id="iconPlay" viewBox="0 0 11 11" shape-rendering="crispEdges">
+      <rect x="4" y="2" width="1" height="7"/>
+      <rect x="5" y="3" width="1" height="5"/>
+      <rect x="6" y="4" width="1" height="3"/>
+      <rect x="7" y="5" width="1" height="1"/>
+    </svg>
+    <svg id="iconPause" viewBox="0 0 11 11" shape-rendering="crispEdges" style="display: none;">
+      <rect x="3" y="2" width="2" height="7"/>
+      <rect x="6" y="2" width="2" height="7"/>
+    </svg>
+  </button>
+
+  <audio id="bgm" src="pixeladdition.m4a" loop preload="auto"></audio>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const audio = document.getElementById('bgm');
+    const btn = document.getElementById('playBtn');
+    const iconPlay = document.getElementById('iconPlay');
+    const iconPause = document.getElementById('iconPause');
+    const video = document.querySelector('video');
+
+    function setPlayingState(isPlaying) {
+      iconPlay.style.display = isPlaying ? 'none' : 'block';
+      iconPause.style.display = isPlaying ? 'block' : 'none';
+    }
+
+    function ensureVideoPlays() {
+      if (video && video.paused) {
+        video.play().catch(() => {});
+      }
+    }
+
+    window.addEventListener('load', () => {
+      ensureVideoPlays();
+      audio.play().then(() => {
+        setPlayingState(true);
+      }).catch(() => {
+        setPlayingState(false);
+      });
+    });
+
+    btn.addEventListener('click', () => {
+      ensureVideoPlays();
+      if (audio.paused) {
+        audio.play().then(() => {
+          setPlayingState(true);
+          if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+        }).catch(() => {});
+      } else {
+        audio.pause();
+        setPlayingState(false);
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && !audio.paused) {
+        audio.pause();
+        setPlayingState(false);
+      } else if (!document.hidden) {
+        ensureVideoPlays();
+      }
+    });
+  </script>
+
+</body>
+</html>
