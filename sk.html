@@ -6,137 +6,140 @@
   <title>Soul Knight Lobby</title>
   <script src="https://telegram.org"></script>
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      height: 100dvh;
-      overflow: hidden;
-      user-select: none;
-      background-color: #11161d;
-      position: relative;
-    }
-
-    .bg-main {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      image-rendering: pixelated;
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    button {
-      position: fixed;
-      left: 50%;
-      bottom: 10%;
-      transform: translateX(-50%);
-      z-index: 2;
-      width: 84px;
-      height: 84px;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 0;
-      border: none;
-      background-color: #38b849;
-      cursor: pointer;
-      transition: transform 0.1s ease, background-color 0.15s ease;
-    }
-
-    button:active {
-      transform: translateX(-50%) scale(0.94);
-    }
-
-    button svg {
-      width: 44px;
-      height: 44px;
-      fill: #ffffff;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; height: 100dvh; overflow: hidden; user-select: none; background: #11161d; position: relative; }
+    .bg-main { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; image-rendering: pixelated; z-index: 1; pointer-events: none; }
+    .top-pause-btn { position: fixed; top: 16px; right: 16px; z-index: 10; width: 66px; height: 56px; padding: 0; background: transparent; border: none; cursor: pointer; transform: translateY(-140px); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+    .top-pause-btn.visible { transform: translateY(0); }
+    .top-pause-btn:active { transform: translateY(3px) scale(0.95); }
+    .top-pause-btn svg, .ribbon-svg, .slot svg, .sk-btn svg { width: 100%; height: 100%; display: block; }
+    .pause-overlay { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(0, 0, 0, 0.35); transition: opacity 0.28s ease; }
+    .pause-overlay.hidden { opacity: 0; pointer-events: none; }
+    .pause-modal { position: relative; width: 100%; max-width: 440px; background: #212936; border: 4px solid #0d1117; box-shadow: inset 0 0 0 3px #394456, 0 14px 32px rgba(0, 0, 0, 0.65); padding: 24px 12px 12px 12px; transform: translateY(0); transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1); }
+    .pause-overlay.hidden .pause-modal { transform: translateY(-125vh); }
+    .ribbon-wrap { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); width: 72%; max-width: 280px; height: 34px; }
+    .slots-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 12px; }
+    .slot { aspect-ratio: 1 / 1; background: #161c26; border: 3px solid #2f3949; box-shadow: inset 0 2px 0 #0d1117; display: flex; align-items: center; justify-content: center; padding: 14%; }
+    .progress-track { width: 100%; height: 10px; background: #12171f; border: 2px solid #323d4e; margin-bottom: 12px; padding: 1px; display: flex; align-items: center; }
+    .progress-fill { width: 88%; height: 100%; background: #637287; }
+    .actions-row { display: grid; grid-template-columns: 1fr 1.65fr 1fr; gap: 8px; }
+    .sk-btn { height: 54px; padding: 0; background: #7d5d3f; border: 3px solid #10141b; box-shadow: inset 0 0 0 3px #cba66e, inset 0 -4px 0 0 #573f29; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.08s ease, filter 0.1s ease; }
+    .sk-btn:active { transform: translateY(3px); box-shadow: inset 0 0 0 3px #cba66e, inset 0 -1px 0 0 #573f29; filter: brightness(0.95); }
+    .sk-btn svg { width: 32px; height: 32px; fill: #d8b780; }
   </style>
 </head>
 <body>
 
   <video class="bg-main" src="strongerthanitseems.mp4" autoplay loop muted playsinline></video>
 
-  <button id="playBtn" aria-label="Play">
-    <svg id="iconPlay" viewBox="0 0 11 11" shape-rendering="crispEdges">
-      <rect x="4" y="2" width="1" height="7"/>
-      <rect x="5" y="3" width="1" height="5"/>
-      <rect x="6" y="4" width="1" height="3"/>
-      <rect x="7" y="5" width="1" height="1"/>
-    </svg>
-    <svg id="iconPause" viewBox="0 0 11 11" shape-rendering="crispEdges" style="display: none;">
-      <rect x="3" y="2" width="2" height="7"/>
-      <rect x="6" y="2" width="2" height="7"/>
+  <button id="topPauseBtn" class="top-pause-btn" aria-label="Pause">
+    <svg viewBox="0 0 22 18" shape-rendering="crispEdges">
+      <rect x="2" y="0" width="18" height="15" fill="#007009"/>
+      <rect x="1" y="1" width="20" height="13" fill="#007009"/>
+      <rect x="0" y="2" width="22" height="11" fill="#007009"/>
+      <rect x="1" y="13" width="20" height="3" fill="#003d05"/>
+      <rect x="2" y="15" width="18" height="2" fill="#002b03"/>
+      <rect x="2" y="2" width="18" height="10" fill="#009c0d"/>
+      <rect x="3" y="3" width="16" height="8" fill="#004a06"/>
+      <rect x="6" y="4" width="3" height="6" fill="#1eff2b"/>
+      <rect x="13" y="4" width="3" height="6" fill="#1eff2b"/>
     </svg>
   </button>
+
+  <div id="pauseOverlay" class="pause-overlay">
+    <div class="pause-modal">
+      <div class="ribbon-wrap">
+        <svg class="ribbon-svg" viewBox="0 0 120 22" preserveAspectRatio="none" shape-rendering="crispEdges">
+          <polygon points="0,5 15,5 15,21 0,21 5,13" fill="#591519"/>
+          <polygon points="120,5 105,5 105,21 120,21 115,13" fill="#591519"/>
+          <rect x="11" y="1" width="98" height="17" fill="#8f242a"/>
+          <rect x="11" y="1" width="98" height="2" fill="#a82c33"/>
+          <rect x="11" y="16" width="98" height="2" fill="#591519"/>
+        </svg>
+      </div>
+
+      <div class="slots-row">
+        <div class="slot"><svg viewBox="0 0 11 11" shape-rendering="crispEdges"><rect x="5" y="2" width="1" height="7" fill="#b4bfce"/><rect x="2" y="5" width="7" height="1" fill="#b4bfce"/></svg></div>
+        <div class="slot"><svg viewBox="0 0 11 11" shape-rendering="crispEdges"><rect x="5" y="2" width="1" height="7" fill="#b4bfce"/><rect x="2" y="5" width="7" height="1" fill="#b4bfce"/></svg></div>
+        <div class="slot"><svg viewBox="0 0 11 11" shape-rendering="crispEdges"><rect x="5" y="2" width="1" height="7" fill="#b4bfce"/><rect x="2" y="5" width="7" height="1" fill="#b4bfce"/></svg></div>
+        <div class="slot"><svg viewBox="0 0 11 11" shape-rendering="crispEdges"><rect x="5" y="2" width="1" height="7" fill="#b4bfce"/><rect x="2" y="5" width="7" height="1" fill="#b4bfce"/></svg></div>
+        <div class="slot"><svg viewBox="0 0 11 11" shape-rendering="crispEdges"><rect x="5" y="2" width="1" height="7" fill="#b4bfce"/><rect x="2" y="5" width="7" height="1" fill="#b4bfce"/></svg></div>
+        <div class="slot"><svg viewBox="0 0 11 11" shape-rendering="crispEdges"><rect x="5" y="2" width="1" height="7" fill="#b4bfce"/><rect x="2" y="5" width="7" height="1" fill="#b4bfce"/></svg></div>
+      </div>
+
+      <div class="progress-track"><div class="progress-fill"></div></div>
+
+      <div class="actions-row">
+        <button id="homeBtn" class="sk-btn" aria-label="Home">
+          <svg viewBox="0 0 12 12" shape-rendering="crispEdges">
+            <rect x="5" y="1" width="2" height="1"/><rect x="4" y="2" width="4" height="1"/>
+            <rect x="3" y="3" width="6" height="1"/><rect x="2" y="4" width="8" height="1"/>
+            <rect x="1" y="5" width="10" height="1"/><rect x="3" y="6" width="6" height="5"/>
+            <rect x="5" y="8" width="2" height="3" fill="#7d5d3f"/>
+          </svg>
+        </button>
+
+        <button id="playBtn" class="sk-btn" aria-label="Play">
+          <svg viewBox="0 0 11 11" shape-rendering="crispEdges">
+            <rect x="4" y="2" width="1" height="7"/><rect x="5" y="3" width="1" height="5"/>
+            <rect x="6" y="4" width="1" height="3"/><rect x="7" y="5" width="1" height="1"/>
+          </svg>
+        </button>
+
+        <button id="settingsBtn" class="sk-btn" aria-label="Settings">
+          <svg viewBox="0 0 12 12" shape-rendering="crispEdges">
+            <rect x="5" y="1" width="2" height="10"/><rect x="1" y="5" width="10" height="2"/>
+            <rect x="3" y="3" width="6" height="6"/><rect x="2" y="2" width="2" height="2"/>
+            <rect x="8" y="2" width="2" height="2"/><rect x="2" y="8" width="2" height="2"/>
+            <rect x="8" y="8" width="2" height="2"/><rect x="5" y="5" width="2" height="2" fill="#7d5d3f"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <audio id="bgm" src="pixeladdition.m4a" loop preload="auto"></audio>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
+    if (tg) { tg.ready(); tg.expand(); }
 
     const audio = document.getElementById('bgm');
-    const btn = document.getElementById('playBtn');
-    const iconPlay = document.getElementById('iconPlay');
-    const iconPause = document.getElementById('iconPause');
     const video = document.querySelector('video');
+    const pauseOverlay = document.getElementById('pauseOverlay');
+    const topPauseBtn = document.getElementById('topPauseBtn');
 
-    function setPlayingState(isPlaying) {
-      iconPlay.style.display = isPlaying ? 'none' : 'block';
-      iconPause.style.display = isPlaying ? 'block' : 'none';
-    }
+    function haptic(s) { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(s); }
+    function ensureVideo() { if (video && video.paused) video.play().catch(() => {}); }
 
-    function ensureVideoPlays() {
-      if (video && video.paused) {
-        video.play().catch(() => {});
-      }
-    }
-
-    window.addEventListener('load', () => {
-      ensureVideoPlays();
-      audio.play().then(() => {
-        setPlayingState(true);
-      }).catch(() => {
-        setPlayingState(false);
-      });
+    document.getElementById('playBtn').addEventListener('click', () => {
+      haptic('medium');
+      ensureVideo();
+      pauseOverlay.classList.add('hidden');
+      topPauseBtn.classList.add('visible');
+      audio.play().catch(() => {});
     });
 
-    btn.addEventListener('click', () => {
-      ensureVideoPlays();
-      if (audio.paused) {
-        audio.play().then(() => {
-          setPlayingState(true);
-          if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
-        }).catch(() => {});
-      } else {
-        audio.pause();
-        setPlayingState(false);
-        if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-      }
+    topPauseBtn.addEventListener('click', () => {
+      haptic('light');
+      audio.pause();
+      topPauseBtn.classList.remove('visible');
+      pauseOverlay.classList.remove('hidden');
     });
 
+    document.getElementById('homeBtn').addEventListener('click', () => haptic('light'));
+    document.getElementById('settingsBtn').addEventListener('click', () => haptic('light'));
+
+    window.addEventListener('load', ensureVideo);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && !audio.paused) {
         audio.pause();
-        setPlayingState(false);
+        topPauseBtn.classList.remove('visible');
+        pauseOverlay.classList.remove('hidden');
       } else if (!document.hidden) {
-        ensureVideoPlays();
+        ensureVideo();
       }
     });
   </script>
-
 </body>
 </html>
